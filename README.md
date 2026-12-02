@@ -2,6 +2,12 @@
 
 Home Assistant app repository for an NGINX SSL/TLS proxy with an optional separate proxy protocol port and mTLS support.
 Forked from [home-assistant/apps-example](https://github.com/home-assistant/apps-example).
+The app itself tracks [home-assistant/app-nginx-proxy](https://github.com/home-assistant/app-nginx-proxy); to pull upstream changes:
+
+```sh
+git remote add upstream-nginx https://github.com/home-assistant/app-nginx-proxy.git
+git fetch upstream-nginx && git merge upstream-nginx/main
+```
 
 Apps documentation: <https://developers.home-assistant.io/docs/apps>
 
