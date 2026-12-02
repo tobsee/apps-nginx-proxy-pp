@@ -4,7 +4,7 @@
 
 Follow these steps to get the app installed on your system:
 
-1. Navigate in your Home Assistant frontend to **Settings** -> **Apps** -> **App store**.
+1. In Home Assistant, go to **Settings** > **Apps** > **Install app**.
 2. Find the "NGINX Home Assistant SSL proxy" app and click it.
 3. Click on the "INSTALL" button.
 
@@ -13,21 +13,22 @@ Follow these steps to get the app installed on your system:
 The NGINX Proxy app is commonly used in conjunction with the [Duck DNS](https://github.com/home-assistant/addons/tree/master/duckdns) and/or the [Let's Encrypt](https://github.com/home-assistant/addons/tree/master/letsencrypt) app to set up secure remote access to your Home Assistant instance. The following instructions covers this scenario.
 
 1. The certificate to your registered domain should already be created via [Duck DNS](https://github.com/home-assistant/addons/tree/master/duckdns), [Let's Encrypt](https://github.com/home-assistant/addons/tree/master/letsencrypt) or another method. Make sure that the certificate files exist in the `/ssl` directory.
-2. You must add the following section to your [Home Assistant configuration.yaml](https://www.home-assistant.io/docs/configuration/). If the `http` section is using the `ssl_certificate`, `ssl_key` or `server_port` keys, make sure to remove them.
+2. Configure Home Assistant to trust the proxy. Requests from reverse proxies are blocked unless this is set. In Home Assistant, go to **Settings** > **System** > **Network**, the **HTTP server** section, and under **Reverse proxy**:
+   - Turn on **Trust X-Forwarded-For**.
+   - Add `172.30.33.0/24` to **Trusted proxies**.
 
-   ```yaml
-   http:
-     use_x_forwarded_for: true
-     trusted_proxies:
-       - 172.30.33.0/24
-   ```
+   Save, then confirm the new settings after Home Assistant restarts (they are reverted automatically if not confirmed within 5 minutes).
+
+   If the HTTP server has an SSL certificate and key configured, enable the `use_ssl_backend` option of this app.
+
+   > **Note:** Before Home Assistant 2026.8, these settings were configured in the `http:` section of `configuration.yaml`. That YAML is now ignored once migrated; remove any `http:` block from `configuration.yaml`.
+
 3. In the nginx app configuration, change the `domain` option to the domain name you registered (from DuckDNS or any other domain you control).
 4. Leave all other options as-is.
 5. Save configuration.
 6. Start the app.
 7. Have some patience and wait a couple of minutes.
 8. Check the app log output to see the result.
-
 
 ## Configuration
 
@@ -169,7 +170,7 @@ The CA certificate filename in `/ssl/` used to verify client certificates. Requi
 
 ## Troubleshooting
 
-- `400 Bad Request` response for requests over this proxy mean you are probably missing the `trusted_proxies` configuration option, see above.
+- `400 Bad Request` response for requests over this proxy mean you are probably missing the **Reverse proxy** configuration options, see above.
 - HTTP/3 (QUIC) enabled, but not working. Check for the `Alt-Svc 'h3=":443"; ma=86400'` header in your web browser's development tools. Make sure the UDP QUIC port is forwarded or allowed in your firewall, in addition to the TCP HTTPS port.
 
 ## Support
@@ -184,7 +185,7 @@ You have several options to get them answered:
 
 In case you've found a bug, please [open an issue on our GitHub][issue].
 
-[discord]: https://discord.gg/c5DvZ4e
+[discord]: https://www.home-assistant.io/join-chat
 [forum]: https://community.home-assistant.io
 [hsts]: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security
 [issue]: https://github.com/tobsee/apps-nginx-proxy-pp/issues
