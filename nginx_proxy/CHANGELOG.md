@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.4
+
+- Add `use_ssl_backend` option (from upstream) for Home Assistant instances serving HTTPS themselves
+- Add optional HTTP/3 (QUIC) support on port 443 (from upstream); the proxy protocol port 8444 stays TCP-only
+- Forward `$host` when the Host header is empty (needed for HTTP/3 with Home Assistant 2026.7+)
+- Use `bashio::app.port` instead of the deprecated `bashio::addon.port`
+- Update setup docs for the Home Assistant 2026.8 reverse proxy settings
+
 ## 0.1.3
 
 - Drop DHE ciphers to match the current Mozilla intermediate TLS profile
