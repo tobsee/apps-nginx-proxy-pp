@@ -8,7 +8,7 @@
 set -e
 
 # Validate split_proxy_protocol configuration
-if bashio::config.true 'split_proxy_protocol' && ! bashio::var.has_value "$(bashio::addon.port 8444)"; then
+if bashio::config.true 'split_proxy_protocol' && ! bashio::var.has_value "$(bashio::app.port 8444)"; then
     bashio::exit.nok "split_proxy_protocol enabled but port 8444 not mapped - configure in Network settings"
 fi
 
@@ -24,7 +24,7 @@ if bashio::config.true 'mtls'; then
     bashio::log.info "mTLS enabled: requiring client certificates verified by $(bashio::config 'client_certfile')"
 fi
 
-QUIC_PORT="$(bashio::addon.port '443/udp')"
+QUIC_PORT="$(bashio::app.port '443/udp')"
 if [[ -z "$QUIC_PORT" ]]; then
   QUIC_PORT=null
 fi
