@@ -43,6 +43,7 @@ customize:
   default: "nginx_proxy_default*.conf"
   servers: "nginx_proxy/*.conf"
 cloudflare: false
+client_max_body_size_megabytes: 1
 real_ip_from: []
 split_proxy_protocol: false
 mtls: false
@@ -81,6 +82,10 @@ The filename(s) of the NGINX configuration for the additional servers, found in 
 
 If enabled, configure Nginx with a list of IP addresses directly from Cloudflare that will be used for `set_real_ip_from` directive Nginx config.
 This is so the `ip_ban_enabled` feature can be used and work correctly in /config/customize.yaml.
+
+### Option `client_max_body_size_megabytes` (optional)
+
+Maximum allowed size of a client request body in megabytes (default `1`). Raise it to upload large files through the proxy, or set `0` to disable the limit.
 
 ### Option `real_ip_from` (optional)
 

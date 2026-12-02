@@ -36,6 +36,10 @@ http {
 
     proxy_buffering off;
 
+    {{- if ne .options.client_max_body_size_megabytes nil }}
+    client_max_body_size {{ .options.client_max_body_size_megabytes }}m;
+    {{- end }}
+
     {{- if .options.cloudflare }}
     include /data/cloudflare.conf;
     {{- end }}
