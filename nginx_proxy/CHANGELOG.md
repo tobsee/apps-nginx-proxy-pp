@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Enable post-quantum TLS key exchange (X25519MLKEM768), with classic curves kept as fallback
+
 ## 0.1.1
 
 - Update to Alpine 3.24 base image
