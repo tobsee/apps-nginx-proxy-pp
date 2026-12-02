@@ -43,6 +43,7 @@ customize:
   default: "nginx_proxy_default*.conf"
   servers: "nginx_proxy/*.conf"
 cloudflare: false
+use_ssl_backend: false
 client_max_body_size_megabytes: 1
 real_ip_from: []
 split_proxy_protocol: false
@@ -82,6 +83,10 @@ The filename(s) of the NGINX configuration for the additional servers, found in 
 
 If enabled, configure Nginx with a list of IP addresses directly from Cloudflare that will be used for `set_real_ip_from` directive Nginx config.
 This is so the `ip_ban_enabled` feature can be used and work correctly in /config/customize.yaml.
+
+### Option `use_ssl_backend` (optional)
+
+Enable this option to configure Nginx to connect with SSL to the backend when your Home Assistant HTTP server is configured with an SSL certificate and key.
 
 ### Option `client_max_body_size_megabytes` (optional)
 
