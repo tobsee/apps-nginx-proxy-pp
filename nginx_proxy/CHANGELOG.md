@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+- Drop DHE ciphers to match the current Mozilla intermediate TLS profile
+- Add `client_max_body_size_megabytes` option (from upstream) to allow larger uploads through the proxy
+- Move s6 user bundle to `user-bundles.d` (matches upstream, removes deprecation warning)
+
 ## 0.1.2
 
 - Enable post-quantum TLS key exchange (X25519MLKEM768), with classic curves kept as fallback
