@@ -57,5 +57,6 @@ configuration:
       Required when mTLS is enabled.
 network:
   443/tcp: HTTPS (SSL) Port
+  443/udp: HTTP/3 (QUIC) Port, set to same as HTTPS (SSL) port to enable HTTP/3
   80/tcp: HTTP (non-SSL) Port
   8444/tcp: Proxy Protocol Port

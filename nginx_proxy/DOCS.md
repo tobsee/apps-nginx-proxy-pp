@@ -96,6 +96,12 @@ Maximum allowed size of a client request body in megabytes (default `1`). Raise 
 
 If specified, configures Nginx to use Proxy Protocol to get the Real Ip from an upstream load balancer; [for more information](https://docs.nginx.com/nginx/admin-guide/load-balancer/using-proxy-protocol/).
 
+### Port `HTTP/3 (QUIC)` (optional)
+
+If specified, configures Nginx to use HTTP/3 with QUIC/UDP on this UDP port in addition to HTTP/2 and HTTP/1.1 on the TCP port; [for more information](https://nginx.org/en/docs/http/ngx_http_v3_module.html).
+
+With `split_proxy_protocol`, HTTP/3 is only offered on port 443 (direct connections). The proxy protocol port 8444 is TCP-only.
+
 ### Option `split_proxy_protocol` (optional)
 
 Enables split mode where proxy protocol traffic is accepted on port 8444 while port 443 serves regular HTTPS. Useful when accepting both direct connections and connections from a load balancer (e.g., HAProxy) simultaneously.
@@ -159,10 +165,12 @@ The CA certificate filename in `/ssl/` used to verify client certificates. Requi
 ## Known issues and limitations
 
 - By default, port 80 is disabled in the app configuration in case the port is needed for other components or apps like `emulated_hue`.
+- With HTTP/3 (QUIC), Nginx cannot forward the port of the address used by the client to Home Assistant (the `Host` and `X-Forwarded-Host` headers contain the hostname without port). If Home Assistant is reachable on a non-default port (anything other than 443), this breaks features which validate the request host and port against the configured external URL, such as the OAuth2 discovery endpoints used by MCP clients. Regular browser and app logins are not affected. To avoid this, use the default port 443 or disable HTTP/3.
 
 ## Troubleshooting
 
 - `400 Bad Request` response for requests over this proxy mean you are probably missing the `trusted_proxies` configuration option, see above.
+- HTTP/3 (QUIC) enabled, but not working. Check for the `Alt-Svc 'h3=":443"; ma=86400'` header in your web browser's development tools. Make sure the UDP QUIC port is forwarded or allowed in your firewall, in addition to the TCP HTTPS port.
 
 ## Support
 

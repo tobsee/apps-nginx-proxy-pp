@@ -18,6 +18,16 @@ http {
         ''      close;
     }
 
+    # Prefer the verbatim Host header (preserves port), but fall back to
+    # $host when it is empty. HTTP/3 clients send an :authority pseudo-header
+    # instead of a Host header, leaving $http_host empty; nginx then omits the
+    # header entirely and aiohttp (HA 2026.7.0+) rejects the request with a
+    # 400 "Missing 'Host' header". $host falls back to :authority/server_name.
+    map $http_host $forward_host {
+        default $http_host;
+        ''      $host;
+    }
+
     server_tokens off;
 
     server_names_hash_bucket_size 128;
@@ -51,6 +61,11 @@ http {
         listen [::]:80 default_server;
         listen [::]:443 ssl default_server;
         http2 on;
+        {{- if .variables.quic_port }}
+        listen 443 quic reuseport default_server;
+        listen [::]:443 quic reuseport default_server;
+        http3 on;
+        {{- end }}
         ssl_reject_handshake on;
         return 444;
     }
@@ -83,6 +98,11 @@ http {
         listen 443 ssl proxy_protocol;
         listen [::]:443 ssl proxy_protocol;
         http2 on;
+        {{- if .variables.quic_port }}
+        listen 443 quic proxy_protocol;
+        listen [::]:443 quic proxy_protocol;
+        http3 on;
+        {{- end }}
         {{- range .options.real_ip_from }}
         set_real_ip_from {{.}};
         {{- end  }}
@@ -91,6 +111,15 @@ http {
         listen 443 ssl;
         listen [::]:443 ssl;
         http2 on;
+        {{- if .variables.quic_port }}
+        listen 443 quic;
+        listen [::]:443 quic;
+        http3 on;
+        {{- end }}
+        {{- end }}
+
+        {{- if .variables.quic_port }}
+        add_header Alt-Svc 'h3=":{{ .variables.quic_port }}"; ma=86400';
         {{- end }}
 
         {{- if .options.hsts }}
@@ -109,12 +138,12 @@ http {
             {{- end }}
             proxy_set_header Origin $http_origin;
             proxy_set_header X-Forwarded-Proto $scheme;
-            proxy_set_header Host $http_host;
+            proxy_set_header Host $forward_host;
             proxy_redirect http:// https://;
             proxy_http_version 1.1;
             proxy_set_header Upgrade $http_upgrade;
             proxy_set_header Connection $connection_upgrade;
-            proxy_set_header X-Forwarded-Host $http_host;
+            proxy_set_header X-Forwarded-Host $forward_host;
             {{- if and .options.real_ip_from (not .options.split_proxy_protocol) }}
             # Real IP from proxy protocol
             proxy_set_header X-Real-IP $proxy_protocol_addr;
@@ -167,12 +196,12 @@ http {
             {{- end }}
             proxy_set_header Origin $http_origin;
             proxy_set_header X-Forwarded-Proto $scheme;
-            proxy_set_header Host $http_host;
+            proxy_set_header Host $forward_host;
             proxy_redirect http:// https://;
             proxy_http_version 1.1;
             proxy_set_header Upgrade $http_upgrade;
             proxy_set_header Connection $connection_upgrade;
-            proxy_set_header X-Forwarded-Host $http_host;
+            proxy_set_header X-Forwarded-Host $forward_host;
             proxy_set_header X-Real-IP $proxy_protocol_addr;
             proxy_set_header X-Forwarded-For $proxy_protocol_addr;
         }
